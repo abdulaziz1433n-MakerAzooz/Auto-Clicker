@@ -17,10 +17,15 @@ import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
 
 class MainActivity : Activity() {
-    private val blue = Color.rgb(25, 118, 210)
-    private val ink = Color.rgb(24, 39, 58)
-    private val muted = Color.rgb(105, 122, 142)
-    private val page = Color.rgb(243, 247, 252)
+    // لوحة ألوان داكنة زرقاء مع تباين واضح.
+    private val blue = Color.rgb(45, 135, 255)
+    private val cyan = Color.rgb(70, 190, 235)
+    private val ink = Color.rgb(232, 241, 252)
+    private val muted = Color.rgb(151, 174, 201)
+    private val page = Color.rgb(9, 18, 32)
+    private val panel = Color.rgb(17, 32, 53)
+    private val field = Color.rgb(12, 25, 43)
+    private val border = Color.rgb(43, 67, 96)
     private val executor = Executors.newSingleThreadScheduledExecutor()
     private val mainHandler = Handler(Looper.getMainLooper())
 
@@ -58,9 +63,9 @@ class MainActivity : Activity() {
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(18), dp(20), dp(14))
-            setBackgroundColor(Color.WHITE)
+            setBackgroundColor(panel)
         }
-        header.addView(label("AUTO-CLICKER", 12, blue, true))
+        header.addView(label("AUTO-CLICKER", 12, cyan, true))
         header.addView(label("أداة النقر والتخصيص", 22, ink, true).apply {
             gravity = Gravity.RIGHT
             textDirection = View.TEXT_DIRECTION_RTL
@@ -77,7 +82,7 @@ class MainActivity : Activity() {
         val nav = LinearLayout(this).apply {
             gravity = Gravity.CENTER
             setPadding(dp(6), dp(6), dp(6), dp(6))
-            setBackgroundColor(Color.WHITE)
+            setBackgroundColor(panel)
         }
         nav.addView(navButton("Click") { showClickPage() }, weightParams())
         nav.addView(navButton("Script") { showScriptPage() }, weightParams())
@@ -143,6 +148,8 @@ class MainActivity : Activity() {
             addView(Button(this@MainActivity).apply {
                 text = "إعادة العداد"
                 isAllCaps = false
+                setTextColor(ink)
+                background = rounded(Color.rgb(35, 55, 80), 18)
                 setOnClickListener {
                     clickCount = 0
                     countLabel.text = "0"
@@ -166,7 +173,9 @@ class MainActivity : Activity() {
                 textSize = 14f
                 minLines = 7
                 setPadding(dp(12), dp(12), dp(12), dp(12))
-                background = rounded(Color.rgb(247, 250, 255), 14, Color.rgb(215, 226, 240))
+                setTextColor(ink)
+                setHintTextColor(muted)
+                background = rounded(field, 14, border)
                 typeface = Typeface.MONOSPACE
             }
             addView(scriptInput, LinearLayout.LayoutParams(-1, dp(190)))
@@ -394,7 +403,7 @@ class MainActivity : Activity() {
     private fun card() = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(dp(16), dp(16), dp(16), dp(16))
-        background = rounded(Color.WHITE, 20)
+        background = rounded(panel, 20, border)
         elevation = dp(2).toFloat()
         layoutParams = LinearLayout.LayoutParams(-1, -2).apply {
             bottomMargin = dp(14)
@@ -418,13 +427,17 @@ class MainActivity : Activity() {
         inputType = android.text.InputType.TYPE_CLASS_NUMBER
         setSingleLine(true)
         setPadding(dp(3), dp(4), dp(3), dp(4))
-        background = rounded(Color.rgb(247, 250, 255), 12, Color.rgb(215, 226, 240))
+        setTextColor(ink)
+        setHintTextColor(muted)
+        background = rounded(field, 12, border)
     }
 
     private fun navButton(text: String, action: () -> Unit) = Button(this).apply {
         this.text = text
         isAllCaps = false
         textSize = 11f
+        setTextColor(ink)
+        background = rounded(Color.rgb(28, 47, 72), 14)
         setOnClickListener { action() }
     }
 
