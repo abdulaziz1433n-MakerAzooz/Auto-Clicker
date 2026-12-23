@@ -4,6 +4,8 @@ import android.app.Activity
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.provider.Settings
+import android.net.Uri
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -215,6 +217,37 @@ class MainActivity : Activity() {
     private fun showSettingsPage() {
         content.removeAllViews()
         content.addView(sectionTitle("الإعدادات"))
+        content.addView(card().apply {
+            addView(label("الأدوات العائمة", 17, ink, true))
+            addView(label("إظهار دائرة ومربع قابلين للسحب فوق التطبيقات الأخرى. هذه أدوات تحكم مرئية فقط ولا تنفذ نقرات داخل التطبيقات.", 13, muted))
+            addView(Button(this@MainActivity).apply {
+                text = "إظهار الأدوات العائمة"
+                isAllCaps = false
+                setTextColor(Color.WHITE)
+                background = rounded(blue, 18)
+                setOnClickListener {
+                    if (android.os.Build.VERSION.SDK_INT >= 23 && !Settings.canDrawOverlays(this@MainActivity)) {
+                        val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                            Uri.parse("package:" + packageName))
+                        startActivity(intent)
+                        toast("فعّل السماح بالظهور فوق التطبيقات، ثم ارجع إلى التطبيق.")
+                    } else {
+                        startService(Intent(this@MainActivity, FloatingOverlayService::class.java))
+                        toast("تم تشغيل الأدوات العائمة.")
+                    }
+                }
+            })
+            addView(Button(this@MainActivity).apply {
+                text = "إخفاء الأدوات العائمة"
+                isAllCaps = false
+                setTextColor(ink)
+                background = rounded(Color.rgb(35, 55, 80), 18)
+                setOnClickListener {
+                    stopService(Intent(this@MainActivity, FloatingOverlayService::class.java))
+                    toast("تم إخفاء الأدوات العائمة.")
+                }
+            })
+        })
         content.addView(card().apply {
             addView(label("حماية الأداء", 17, ink, true))
             addView(label(
