@@ -9,6 +9,8 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.View
+import android.view.MotionEvent
+import android.widget.FrameLayout
 import android.widget.*
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledFuture
@@ -82,7 +84,18 @@ class MainActivity : Activity() {
         nav.addView(navButton("Customize") { showCustomizePage() }, weightParams())
         nav.addView(navButton("Settings") { showSettingsPage() }, weightParams())
         root.addView(nav)
-        setContentView(root)
+        val screen = FrameLayout(this)
+        screen.addView(root, FrameLayout.LayoutParams(-1, -1))
+        addFloatingControl(screen, "●", "floating_play", 58) {
+            if (running) stopClicks() else {
+                if (::hourInput.isInitialized) startClicks()
+                else toast("افتح صفحة Click أولًا.")
+            }
+        }
+        addFloatingControl(screen, "▦", "floating_panel", 52) {
+            showSettingsPage()
+        }
+        setContentView(screen)
     }
 
     private fun showClickPage() {
@@ -294,6 +307,82 @@ class MainActivity : Activity() {
         } catch (e: Exception) {
             if (::scriptOutput.isInitialized) scriptOutput.text = "خطأ: ${e.message}"
         }
+    }
+
+
+    // أزرار عائمة داخل التطبيق فقط؛ لا ترسل لمسًا إلى تطبيقات أخرى.
+    private fun addFloatingControl(
+        parent: FrameLayout,
+        caption: String,
+        preferenceKey: String,
+        sizeDp: Int,
+        action: () -> Unit
+    ) {
+        val prefs = getSharedPreferences("floating_controls", MODE_PRIVATE)
+        val button = TextView(this).apply {
+            text = caption
+            textSize = if (sizeDp > 54) 25f else 21f
+            gravity = Gravity.CENTER
+            setTextColor(Color.WHITE)
+            background = rounded(
+                if (caption == "●") blue else ink,
+                sizeDp
+            )
+            elevation = dp(8).toFloat()
+            contentDescription = if (caption == "●") "تشغيل أو إيقاف العداد التجريبي" else "فتح الإعدادات"
+        }
+        val savedX = prefs.getInt("${preferenceKey}_x", -1)
+        val savedY = prefs.getInt("${preferenceKey}_y", -1)
+        val params = FrameLayout.LayoutParams(dp(sizeDp), dp(sizeDp), Gravity.TOP or Gravity.END).apply {
+            rightMargin = if (savedX >= 0) savedX else dp(18)
+            topMargin = if (savedY >= 0) savedY else dp(if (caption == "●") 220 else 292)
+        }
+        parent.addView(button, params)
+
+        var downRawX = 0f
+        var downRawY = 0f
+        var startRight = params.rightMargin
+        var startTop = params.topMargin
+        var dragged = false
+        button.setOnTouchListener { view, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    downRawX = event.rawX
+                    downRawY = event.rawY
+                    startRight = (view.layoutParams as FrameLayout.LayoutParams).rightMargin
+                    startTop = (view.layoutParams as FrameLayout.LayoutParams).topMargin
+                    dragged = false
+                    true
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    val dx = (event.rawX - downRawX).toInt()
+                    val dy = (event.rawY - downRawY).toInt()
+                    if (kotlin.math.abs(dx) > dp(4) || kotlin.math.abs(dy) > dp(4)) dragged = true
+                    if (dragged) {
+                        val p = view.layoutParams as FrameLayout.LayoutParams
+                        p.rightMargin = (startRight - dx).coerceAtLeast(0)
+                        p.topMargin = (startTop + dy).coerceAtLeast(0)
+                        view.layoutParams = p
+                    }
+                    true
+                }
+                MotionEvent.ACTION_UP -> {
+                    if (dragged) {
+                        val p = view.layoutParams as FrameLayout.LayoutParams
+                        prefs.edit()
+                            .putInt("${preferenceKey}_x", p.rightMargin)
+                            .putInt("${preferenceKey}_y", p.topMargin)
+                            .apply()
+                    } else {
+                        view.performClick()
+                    }
+                    true
+                }
+                MotionEvent.ACTION_CANCEL -> true
+                else -> false
+            }
+        }
+        button.setOnClickListener { action() }
     }
 
     private fun sectionTitle(text: String) = label(text, 21, ink, true).apply {
