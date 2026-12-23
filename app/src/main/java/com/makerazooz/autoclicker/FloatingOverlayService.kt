@@ -40,13 +40,13 @@ class FloatingOverlayService : Service() {
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
 
         circleView = makeControl("●", blue, 58).also { view ->
-            addOverlay(view, 18, 230)
+            addOverlay(view, 18, 230, 58)
             view.setOnClickListener { togglePanel() }
             makeDraggable(view)
         }
 
         squareView = makeControl("▦", Color.rgb(32, 55, 82), 52).also { view ->
-            addOverlay(view, 18, 300)
+            addOverlay(view, 18, 300, 52)
             view.setOnClickListener { togglePanel() }
             makeDraggable(view)
         }
@@ -63,10 +63,10 @@ class FloatingOverlayService : Service() {
             contentDescription = "زر عائم قابل للسحب"
         }
 
-    private fun addOverlay(view: View, xDp: Int, yDp: Int) {
+    private fun addOverlay(view: View, xDp: Int, yDp: Int, sizeDp: Int) {
         val params = WindowManager.LayoutParams(
-            dp(if (view === circleView) 58 else 52),
-            dp(if (view === circleView) 58 else 52),
+            dp(sizeDp),
+            dp(sizeDp),
             overlayType(),
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
